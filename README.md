@@ -1,6 +1,6 @@
 # Aquathur
 
-App de aquarismo em português: compatibilidade de peixes, diário da água, tarefas, decoração e guia.
+App de aquarismo em português: compatibilidade de peixes, diário da água, tarefas, decoração, aquário virtual, avisos e guia de produtos.
 
 - `web/index.html`: a página, que é o que se edita
 - `app/`: a versão que o aplicativo baixa sozinho (`versao.txt` traz o número e o sha256)

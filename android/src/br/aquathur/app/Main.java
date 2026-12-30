@@ -26,6 +26,8 @@ public class Main extends Activity {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         String u = r.getUrl().toString();
         if (u.startsWith("blob:") || u.startsWith("data:")) return null;
+        // servicos de IA que a pagina pode chamar; o resto da internet fica bloqueado
+        if (u.startsWith("https://api.anthropic.com/") || u.startsWith("https://generativelanguage.googleapis.com/")) return null;
         if (!u.startsWith(BASE)) return vazio();
         String p = r.getUrl().getPath().substring(1);
         String m = p.endsWith(".html") ? "text/html" : p.endsWith(".css") ? "text/css" : p.endsWith(".jpg") ? "image/jpeg" : p.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
@@ -73,8 +75,19 @@ public class Main extends Activity {
   }
   @Override public void onBackPressed() { if (w.canGoBack()) w.goBack(); else super.onBackPressed(); }
   @Override protected void onPause() { super.onPause(); w.onPause(); }
-  @Override protected void onResume() { super.onResume(); w.onResume(); procurar(); }
+  @Override protected void onResume() { super.onResume(); w.onResume(); permissao(); procurar(); }
+  @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) { super.onRequestPermissionsResult(q, p, r); permissao(); }
+  void permissao() { w.evaluateJavascript("window.permissaoAvisos&&window.permissaoAvisos()", null); }
   class Ponte {
+    @JavascriptInterface public void avisos(String j) { Avisos.guardar(Main.this, j); }
+    @JavascriptInterface public boolean podeAvisar() { return Avisos.pode(Main.this); }
+    @JavascriptInterface public void testarAviso() { Avisos.mostrar(Main.this, 3, "O Aquathur está pronto para avisar", "É assim que os avisos vão aparecer."); }
+    @JavascriptInterface public void pedirAvisos() { runOnUiThread(new Runnable() { public void run() {
+      if (android.os.Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2); else permissao(); } }); }
+    @JavascriptInterface public void abrirAjustes() { runOnUiThread(new Runnable() { public void run() {
+      Intent i = android.os.Build.VERSION.SDK_INT >= 26 ? new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", getPackageName())
+        : new Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri.parse("package:" + getPackageName()));
+      try { startActivity(i); } catch (ActivityNotFoundException e) { } } }); }
     @JavascriptInterface public void pronto() { at.pronto(); }
     @JavascriptInterface public void recarregar() { runOnUiThread(new Runnable() { public void run() { abrir(); w.clearHistory(); } }); }
     @JavascriptInterface public void copiar(final String t) { runOnUiThread(new Runnable() { public void run() {
