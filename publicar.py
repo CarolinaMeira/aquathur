@@ -19,7 +19,6 @@ def r(a,b):
     global s
     assert s.count(a)==1,a;s=s.replace(a,b)
 r(m[0],'<style>'+out+'</style>')
-s=s.replace('href="#conversa"','href="https://claude.ai/artifact/3acWZ8r8zJ4RwFvKV96hRT#conversa"')
 r("await navigator.clipboard.writeText($('bk').value)","self.Celular?self.Celular.copiar($('bk').value):await navigator.clipboard.writeText($('bk').value)")
 s=s.replace('neste navegador','neste aplicativo').replace('Este navegador','Este celular')
 b=s.encode();open(A+'/index.html','wb').write(b);os.makedirs('app',exist_ok=True)
