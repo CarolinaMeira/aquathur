@@ -8,14 +8,14 @@ import java.io.*;
 import java.util.*;
 public class Main extends Activity {
   static final String BASE = "https://appassets.androidplatform.net/";
-  static final String NOVIDADES = "https://raw.githubusercontent.com/CarolinaMeira/aquathur/main/app/";
+  static final String NOVIDADES = "https://raw.githubusercontent.com/CarolinaMeira/aquathur/main/";
   WebView w; Atualizador at; volatile byte[] pagina; long ultima; volatile boolean buscando;
   ValueCallback<Uri[]> escolha;
   WebResourceResponse vazio() { return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String,String>(), new ByteArrayInputStream(new byte[0])); }
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     int v = 0; try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { }
-    at = new Atualizador(new java.io.File(getFilesDir(), "site"), NOVIDADES, v);
+    at = new Atualizador(new java.io.File(getFilesDir(), "site"), NOVIDADES + (getPackageName().endsWith(".amigos") ? "amigos/" : "app/"), v);
     w = new WebView(this);
     w.setBackgroundColor(0xff07100f);
     WebSettings s = w.getSettings();
@@ -80,6 +80,12 @@ public class Main extends Activity {
   void permissao() { w.evaluateJavascript("window.permissaoAvisos&&window.permissaoAvisos()", null); }
   class Ponte {
     @JavascriptInterface public void avisos(String j) { Avisos.guardar(Main.this, j); }
+    @JavascriptInterface public boolean compartilhar(String b64, String texto) {
+      try { Cartao.gravar(Main.this, android.util.Base64.decode(b64, android.util.Base64.DEFAULT)); } catch (Exception e) { return false; }
+      final Intent i = Cartao.convite(Main.this, texto);
+      runOnUiThread(new Runnable() { public void run() { try { startActivity(Intent.createChooser(i, "Compartilhar meu aquário")); } catch (ActivityNotFoundException e) { } } });
+      return true;
+    }
     @JavascriptInterface public boolean podeAvisar() { return Avisos.pode(Main.this); }
     @JavascriptInterface public void testarAviso() { Avisos.mostrar(Main.this, 3, "O Aquathur está pronto para avisar", "É assim que os avisos vão aparecer."); }
     @JavascriptInterface public void pedirAvisos() { runOnUiThread(new Runnable() { public void run() {

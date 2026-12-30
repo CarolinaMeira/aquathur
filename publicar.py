@@ -21,11 +21,30 @@ def r(a,b):
 r(m[0],'<style>'+out+'</style>')
 r("await navigator.clipboard.writeText($('bk').value)","self.Celular?self.Celular.copiar($('bk').value):await navigator.clipboard.writeText($('bk').value)")
 s=s.replace('neste navegador','neste aplicativo').replace('Este navegador','Este celular')
-b=s.encode();open(A+'/index.html','wb').write(b);os.makedirs('app',exist_ok=True)
-try:v,h=open('app/versao.txt').read().split();v=int(v)
-except FileNotFoundError:v,h=3,''
-n=hashlib.sha256(b).hexdigest()
-if n!=h:v+=1
-open('app/index.html','wb').write(b);open('app/versao.txt','w').write(f'{v} {n}\n')
+
+def amigos(s):
+    """Edicao para dar aos amigos: sem nome, foto nem recado da surpresa."""
+    def t(a,b,q=1):
+        nonlocal s
+        assert s.count(a)==q,(s.count(a),a);s=s.replace(a,b)
+    t("let dono='Arthur'","let dono=''");t("??'Arthur'","??''");t("'Como o do Arthur'","'Templo de bambu'")
+    s,k=re.subn(r'<img src="aquario-real\.jpg"[^>]*>','',s);assert k==1
+    s,k=re.subn(r'const SURPRESA=\{.*?\};','const SURPRESA={titulo:"Você achou o tesouro!",recado:"Dica de ouro: água estável vale mais do que água perfeita. Mude tudo aos poucos."};',s);assert k==1
+    t('Montei uma parecida com a do seu aquário.','Comece com esta ou sem nenhuma peça.')
+    t('<button id="gm-c" class="q">','<button id="gm-c" class="q" hidden>');s=re.sub(r'https://claude\.ai/artifact/\w+#conversa','#conversa',s)
+    t('Aquathur-12.apk','Aquathur-amigos-12.apk');t('Aquathur-8.apk','Aquathur-amigos-12.apk')
+    for x in('Arthur','aquario-real','claude.ai','bebê'):assert x not in s.replace('Aquathur',''),x
+    return s
+ED={'app':s,'amigos':amigos(s)};H={k:hashlib.sha256(v.encode()).hexdigest() for k,v in ED.items()}
+def atual(k):
+    try:a,b=open(k+'/versao.txt').read().split();return int(a),b
+    except FileNotFoundError:return 0,''
+v=max(atual(k)[0] for k in ED)
+if any(atual(k)[1]!=H[k] for k in ED):v+=1
+assert f'Aquathur, versão {v}<' in s,f'troque o numero no fim do menu Mais para {v}'
+for k,t in ED.items():
+    os.makedirs(k,exist_ok=True);d='android/assets' if k=='app' else 'android/assets-amigos';os.makedirs(d,exist_ok=True)
+    for p in(k,d):open(p+'/index.html','wb').write(t.encode())
+    open(k+'/versao.txt','w').write(f'{v} {H[k]}\n')
 if os.path.exists(foto):shutil.copy(foto,A)
 print('versao',v)
