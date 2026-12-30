@@ -4,7 +4,9 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)));A='android/assets'
 s=open('web/index.html').read();
 import json;cr=json.load(open('web/fotos/creditos.json'));ft={k:'data:image/webp;base64,'+base64.b64encode(open(f'web/fotos/{k}.webp','rb').read()).decode() for k in cr}
 s,k=re.subn(r'/\*FOTOS\*/.*?/\*FIM\*/',lambda m:'const FT='+json.dumps(ft)+',FC='+json.dumps(cr,ensure_ascii=False).replace('<','\\u003c')+';',s);assert k==1
-os.makedirs('android/out',exist_ok=True);open('android/out/pagina.html','w').write(s) # a mesma pagina, para o link
+os.makedirs('android/out',exist_ok=True);
+BAU=lambda t:t.replace('src="aquario-real.jpg"','src="data:image/webp;base64,'+base64.b64encode(open('web/bau.webp','rb').read()).decode()+'"') # foto do bau, dentro da pagina para chegar na atualizacao
+open('android/out/pagina.html','w').write(BAU(s)) # a mesma pagina, para o link
 foto='aquario-real.jpg';os.makedirs(A,exist_ok=True)
 for x in os.listdir(A):
     if x.endswith('.woff2'):os.remove(A+'/'+x)
@@ -39,7 +41,7 @@ def amigos(s):
     s=s.replace('Aquathur-13.apk','Aquathur-amigos-13.apk');t('Aquathur-8.apk','Aquathur-amigos-13.apk')
     for x in('Arthur','aquario-real','claude.ai','bebê'):assert x not in s.replace('Aquathur',''),x
     return s
-ED={'app':s,'amigos':amigos(s)};H={k:hashlib.sha256(v.encode()).hexdigest() for k,v in ED.items()}
+ED={'app':BAU(s),'amigos':amigos(s)};H={k:hashlib.sha256(v.encode()).hexdigest() for k,v in ED.items()}
 def atual(k):
     try:a,b=open(k+'/versao.txt').read().split();return int(a),b
     except FileNotFoundError:return 0,''
