@@ -45,7 +45,8 @@ public class Main extends Activity {
       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> c, FileChooserParams p) {
         if (escolha != null) escolha.onReceiveValue(null);
         escolha = c;
-        Intent i = new Intent(Intent.ACTION_GET_CONTENT); i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("image/*");
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT); i.addCategory(Intent.CATEGORY_OPENABLE); boolean arq = Arrays.toString(p.getAcceptTypes()).contains("json"); i.setType(arq ? "*/*" : "image/*");
+        if (!arq) i = Intent.createChooser(i, "Escolher foto").putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{Cartao.foto(Main.this)});
         try { startActivityForResult(i, 1); } catch (ActivityNotFoundException e) { escolha = null; return false; }
         return true;
       }
@@ -71,7 +72,10 @@ public class Main extends Activity {
   }
   @Override protected void onActivityResult(int q, int r, Intent d) {
     super.onActivityResult(q, r, d);
-    if (q == 1 && escolha != null) { escolha.onReceiveValue(r == RESULT_OK && d != null && d.getData() != null ? new Uri[]{d.getData()} : null); escolha = null; }
+    if (q == 1 && escolha != null) {
+      Uri u = r != RESULT_OK ? null : d != null && d.getData() != null ? d.getData() : Cartao.camera(this).length() > 0 ? Cartao.uri(this, "camera.jpg") : null;
+      escolha.onReceiveValue(u != null ? new Uri[]{u} : null); escolha = null;
+    }
   }
   @Override public void onBackPressed() { if (w.canGoBack()) w.goBack(); else super.onBackPressed(); }
   @Override protected void onPause() { super.onPause(); w.onPause(); }
@@ -85,6 +89,32 @@ public class Main extends Activity {
       final Intent i = Cartao.convite(Main.this, texto);
       runOnUiThread(new Runnable() { public void run() { try { startActivity(Intent.createChooser(i, "Compartilhar meu aquário")); } catch (ActivityNotFoundException e) { } } });
       return true;
+    }
+    @JavascriptInterface public String copiaListar() { return Copia.listar(Main.this); }
+    @JavascriptInterface public boolean copiaGravar(String n, String t) { return Copia.gravar(Main.this, n, t); }
+    @JavascriptInterface public String copiaLer(String n) { return Copia.ler(Main.this, n); }
+    @JavascriptInterface public void copiaApagar(String n) { Copia.apagar(Main.this, n); }
+    @JavascriptInterface public boolean copiaMandar(String json, String dia) {
+      try { Atualizador.gravar(Cartao.copia(Main.this), json.getBytes("UTF-8")); } catch (Exception e) { return false; }
+      final Intent i = Cartao.conviteCopia(Main.this, dia);
+      runOnUiThread(new Runnable() { public void run() { try { startActivity(Intent.createChooser(i, "Guardar a cópia")); } catch (ActivityNotFoundException e) { } } });
+      return true;
+    }
+    /** Pergunta ao Gemini sem passar pelo WebView. So fala com esse endereco. */
+    @JavascriptInterface public void perguntarIA(final int id, final String caminho, final String chave, final String corpo) {
+      new Thread() { public void run() {
+        int st = 0; String t = ""; java.net.HttpURLConnection c = null;
+        if (caminho.matches("models/[A-Za-z0-9.-]+:generateContent")) try {
+          c = (java.net.HttpURLConnection) new java.net.URL("https://generativelanguage.googleapis.com/v1beta/" + caminho).openConnection();
+          c.setConnectTimeout(10000); c.setReadTimeout(40000); c.setInstanceFollowRedirects(false); c.setRequestMethod("POST"); c.setDoOutput(true);
+          c.setRequestProperty("Content-Type", "application/json"); c.setRequestProperty("x-goog-api-key", chave);
+          OutputStream o = c.getOutputStream(); o.write(corpo.getBytes("UTF-8")); o.close();
+          int n = c.getResponseCode(); InputStream i = n < 400 ? c.getInputStream() : c.getErrorStream();
+          t = i == null ? "" : new String(Atualizador.ler(i), "UTF-8"); st = n;
+        } catch (Exception e) { st = 0; } finally { if (c != null) c.disconnect(); }
+        final String js = "window.respostaIA&&window.respostaIA(" + id + "," + st + "," + org.json.JSONObject.quote(t).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ")";
+        runOnUiThread(new Runnable() { public void run() { w.evaluateJavascript(js, null); } });
+      } }.start();
     }
     @JavascriptInterface public boolean podeAvisar() { return Avisos.pode(Main.this); }
     @JavascriptInterface public void testarAviso() { Avisos.mostrar(Main.this, 3, "O Aquathur está pronto para avisar", "É assim que os avisos vão aparecer."); }
