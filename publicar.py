@@ -6,7 +6,8 @@ import json;cr=json.load(open('web/fotos/creditos.json'));ft={k:'data:image/webp
 s,k=re.subn(r'/\*FOTOS\*/.*?/\*FIM\*/',lambda m:'const FT='+json.dumps(ft)+',FC='+json.dumps(cr,ensure_ascii=False).replace('<','\\u003c')+';',s);assert k==1
 from PIL import Image;import glob
 b6=lambda x:'data:image/webp;base64,'+base64.b64encode(open(x,'rb').read()).decode()
-re_={d:{os.path.basename(x)[:-5]:[*Image.open(x).size,b6(x)] for x in sorted(glob.glob(f'web/real/{d}/*.webp'))} for d in('pecas','peixes','fundos')};re_['areia']=b6('web/real/areia.webp')
+re_={d:{os.path.basename(x)[:-5]:[*Image.open(x).size,b6(x)] for x in sorted(glob.glob(f'web/real/{d}/*.webp'))} for d in('pecas','peixes','fundos')};re_['areia']=''
+re_['pecas']={};re_['peixes']={} # aquario em desenho; so as paisagens sao fotos (as imagens realistas seguem em web/real)
 s,k=re.subn(r'/\*REAL\*/.*?/\*FIMR\*/',lambda m:'const RE='+json.dumps(re_)+';',s);assert k==1
 os.makedirs('android/out',exist_ok=True);
 BAU=lambda t:t.replace('src="aquario-real.jpg"','src="data:image/webp;base64,'+base64.b64encode(open('web/bau.webp','rb').read()).decode()+'"') # foto do bau, dentro da pagina para chegar na atualizacao
