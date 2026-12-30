@@ -7,6 +7,6 @@ App de aquarismo em português: compatibilidade de peixes, diário da água, tar
 - `android/`: o aplicativo Android
 
 Para publicar uma mudança: edite `web/index.html`, rode `python3 publicar.py` e faça commit e push na `main`.
-Só mudanças em `android/` ou nos arquivos de fonte precisam de um APK novo (`bash android/montar.sh`, com `versionCode` igual ao número de `versao.txt`).
+Só mudanças em `android/` precisam de um APK novo (`bash android/montar.sh`, com `versionCode` igual ao número de `versao.txt`).
 
 A chave de assinatura (`android/chave.jks`) e a foto do baú não ficam aqui.
